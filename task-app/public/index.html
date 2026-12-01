@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>課題一覧 - 課題管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index">
+  <!-- 共通ヘッダー（js/header.js が作る） -->
+  <div id="app-header"></div>
+
+  <main class="container">
+    <h1 class="page-title">課題一覧</h1>
+
+    <!-- 表示の切替：projectで絞り込む。初期状態はすべてのprojectの未完了だけを表示する -->
+    <div class="list-filters">
+      <label class="filter-label" for="filter-project">project</label>
+      <select id="filter-project" class="filter-select">
+        <option value="">（すべてのproject）</option>
+      </select>
+      <label class="checkbox-label"><input type="checkbox" id="show-done"> 完了を表示</label>
+      <label class="checkbox-label"><input type="checkbox" id="show-hold"> 保留を表示</label>
+    </div>
+
+    <p class="error-message" id="list-error" role="alert" hidden></p>
+
+    <div class="table-wrap">
+      <table class="task-table">
+        <thead>
+          <tr>
+            <th class="col-no">No.</th>
+            <th class="col-title">課題</th>
+            <th class="col-category">カテゴリー</th>
+            <th class="col-action">action</th>
+            <th class="col-date">作成日</th>
+            <th class="col-elapsed">経過</th>
+            <th class="col-date">完了日</th>
+            <th class="col-status">状態</th>
+          </tr>
+        </thead>
+        <tbody id="task-list">
+          <tr><td colspan="8" class="empty-cell">読み込み中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/master.js"></script>
+  <script src="js/header.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

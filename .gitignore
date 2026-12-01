@@ -1,0 +1,23 @@
+# DBのバックアップ（mysqldump の出力。コミットしない）
+backup/
+
+# PCごとのIIS設定（PHPの場所がPCごとに違うため）
+web.config
+
+# 仕様書（Git管理外）
+課題管理アプリ 仕様書.md
+
+# ログ（PHPのエラーログ、PHP内蔵サーバーの出力など）
+*.log
+
+# Claude Code の、PCごとの設定（許可したコマンドなどを含む）
+.claude/settings.local.json
+
+# エディターの設定
+.vscode/
+.idea/
+
+# OSが作るファイル
+Thumbs.db
+desktop.ini
+.DS_Store
