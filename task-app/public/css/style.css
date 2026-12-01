@@ -1,0 +1,750 @@
+/* 課題管理アプリ 共通スタイル
+   大きさは rem で指定する。html の font-size（基準の文字サイズ）を変えると、全体の大きさを調整できる */
+
+/* ===== 基本 ===== */
+
+html {
+  /* 基準の文字サイズ */
+  font-size: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* hidden 属性の要素は、表示の指定があっても必ず隠す */
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --color-text: #1f2933;
+  --color-muted: #616e7c;
+  --color-border: #d3dae3;
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-danger: #c62828;
+  --color-warning: #b45309;
+  --color-error-bg: #fdecea;
+
+  /* 状態の色（一覧のラベルと、詳細のプルダウンで同じにする） */
+  --status-open-bg: #e0ecff;
+  --status-open-text: #1849a9;
+  --status-done-bg: #dcf5e3;
+  --status-done-text: #136c34;
+  --status-hold-bg: #fff1d6;
+  --status-hold-text: #8a4b00;
+
+  --header-height: 3rem;
+  --max-width: 1700px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* 画面の最大幅は1700px */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+.page-title {
+  font-size: 1.2rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.section-title {
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.loading {
+  color: var(--color-muted);
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== ボタン ===== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  background: var(--color-surface);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #eef1f5;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-dark);
+}
+
+.btn-secondary {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.btn-danger:hover {
+  background: var(--color-error-bg);
+}
+
+.btn-warning {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.btn-small {
+  min-height: 1.5rem;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.7rem;
+}
+
+.icon-button {
+  width: 1.8rem;
+  height: 1.8rem;
+  border: none;
+  border-radius: 0.3rem;
+  background: transparent;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: #eef1f5;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.back-button {
+  margin-bottom: 0.5rem;
+}
+
+/* ===== ヘッダー ===== */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: var(--max-width);
+  min-height: var(--header-height);
+  margin: 0 auto;
+  padding: 0.3rem 1.25rem;
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  background: var(--color-surface);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu-button:hover {
+  background: #eef1f5;
+}
+
+.app-title {
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* ===== ハンバーガーメニュー（左端からスライド） ===== */
+
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.drawer-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  /* 幅は18rem。画面が狭いときは画面幅の85%まで */
+  width: 18rem;
+  max-width: 85vw;
+  background: var(--color-surface);
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0.25s ease;
+  overflow-y: auto;
+}
+
+.drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+  padding: 0.3rem 0.75rem 0.3rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.drawer-title {
+  font-weight: bold;
+}
+
+.drawer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.drawer-link {
+  display: block;
+  padding: 0.6rem 1rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.drawer-link:hover {
+  background: #eef1f5;
+}
+
+/* いま開いている画面の項目は強調表示する */
+.drawer-link.current {
+  background: var(--status-open-bg);
+  color: var(--status-open-text);
+  font-weight: bold;
+  border-left: 0.25rem solid var(--color-primary);
+}
+
+/* ===== カード・フォーム ===== */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.field-label {
+  font-weight: bold;
+  font-size: 0.75rem;
+}
+
+.required-mark {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 0.2rem;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-size: 0.6rem;
+  font-weight: normal;
+  vertical-align: middle;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  background: var(--color-surface);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.35);
+  border-color: var(--color-primary);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.error-message {
+  margin: 0.4rem 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--color-error-bg);
+  color: var(--color-danger);
+  white-space: pre-wrap;
+}
+
+.not-found {
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-right: 1rem;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.empty-state {
+  padding: 0.5rem 0;
+}
+
+/* ===== 状態の色 ===== */
+
+.status-badge {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.status-open {
+  background: var(--status-open-bg);
+  color: var(--status-open-text);
+}
+
+.status-done {
+  background: var(--status-done-bg);
+  color: var(--status-done-text);
+}
+
+.status-hold {
+  background: var(--status-hold-bg);
+  color: var(--status-hold-text);
+}
+
+.status-select {
+  width: auto;
+  min-width: 7rem;
+  font-weight: bold;
+}
+
+/* ===== 課題一覧・削除した課題の表 ===== */
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0;
+  margin-bottom: 0.6rem;
+}
+
+/* projectの絞り込み（プルダウン） */
+.filter-label {
+  margin-right: 0.4rem;
+  font-weight: bold;
+}
+
+.list-filters .filter-select {
+  width: auto;
+  min-width: 12rem;
+  max-width: 24rem;
+  margin-right: 1.5rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+}
+
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.task-table th,
+.task-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.task-table th {
+  background: #eef1f5;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.task-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.task-table .col-no {
+  width: 3rem;
+  text-align: right;
+}
+
+.task-table .col-title {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.task-table .col-date,
+.task-table .col-datetime,
+.task-table .col-status,
+.task-table .col-elapsed {
+  white-space: nowrap;
+}
+
+.task-link {
+  overflow-wrap: anywhere;
+}
+
+.empty-cell {
+  padding: 1rem;
+  text-align: center !important;
+  color: var(--color-muted);
+}
+
+.deleted-table tr.expanded td {
+  background: #f8fafc;
+}
+
+.deleted-detail-row td {
+  background: #f8fafc;
+  padding: 0.5rem 1rem 1rem 3.6rem;
+}
+
+/* ===== 課題詳細 ===== */
+
+.detail-list {
+  margin: 0 0 0.5rem;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.detail-row dt {
+  font-weight: bold;
+  color: var(--color-muted);
+}
+
+.detail-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-list-compact .detail-row {
+  grid-template-columns: 10rem 1fr;
+  padding: 0.25rem 0;
+}
+
+.view-title {
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+.result-section textarea {
+  min-height: 8rem;
+}
+
+/* ===== ダイアログ ===== */
+
+.dialog {
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  max-height: 90vh;
+}
+
+.dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.task-dialog {
+  width: min(36rem, 95vw);
+}
+
+.master-dialog {
+  width: min(1600px, 96vw);
+}
+
+.dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.dialog-body {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+/* ===== 分類管理（3つのパネルを横並び。画面が狭いときは縦並び） ===== */
+
+.master-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .master-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.master-panel {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: #fbfcfd;
+}
+
+.master-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.master-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.master-form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.master-form-row .field {
+  flex: 0 0 7rem;
+  margin-bottom: 0;
+}
+
+.master-sort {
+  width: 100%;
+}
+
+.master-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.5rem;
+}
+
+.master-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.master-table th,
+.master-table td {
+  padding: 0.3rem 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.master-table th {
+  background: #eef1f5;
+  white-space: nowrap;
+}
+
+/* 操作ボタンは縦に積んで、表の幅を抑える */
+.master-table .ops {
+  width: 4.6rem;
+}
+
+.master-table .ops .btn {
+  display: flex;
+  width: 100%;
+}
+
+.master-table .ops .btn + .btn {
+  margin-top: 0.2rem;
+}
+
+.master-table .master-name-cell {
+  overflow-wrap: anywhere;
+}
+
+.master-table input[type="text"] {
+  min-width: 6rem;
+}
+
+.master-table input[type="number"] {
+  width: 4.5rem;
+}
+
+/* 無効の行はグレー表示 */
+.inactive-row td {
+  color: #9aa5b1;
+  background: #f1f3f5;
+}
+
+/* ===== 右下のメッセージ（「保存が完了しました」） ===== */
+
+.toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  border-radius: 0.4rem;
+  background: #1f7a3f;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition: opacity 0.5s ease, transform 0.3s ease, visibility 0.5s ease;
+  pointer-events: none;
+}
+
+.toast.toast-show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* フェードアウトさせて消す */
+.toast.toast-show.toast-hide {
+  opacity: 0;
+}

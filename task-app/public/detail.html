@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>課題詳細 - 課題管理</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="detail">
+  <!-- 共通ヘッダー（js/header.js が作る） -->
+  <div id="app-header"></div>
+
+  <main class="container">
+    <!-- 一覧へ戻る（課題が見つからないときも表示する） -->
+    <button type="button" class="btn back-button" id="back-button">← 一覧へ戻る</button>
+    <h1 class="page-title">課題詳細</h1>
+
+    <p class="error-message" id="detail-error" role="alert" hidden></p>
+    <p class="not-found" id="not-found" hidden>課題が見つかりません</p>
+    <p class="loading" id="detail-loading">読み込み中…</p>
+
+    <!-- 課題の表示（閲覧中） -->
+    <section class="card" id="task-view" hidden>
+      <dl class="detail-list">
+        <div class="detail-row"><dt>project</dt><dd id="view-project"></dd></div>
+        <div class="detail-row"><dt>カテゴリー</dt><dd id="view-category"></dd></div>
+        <div class="detail-row"><dt>action</dt><dd id="view-action"></dd></div>
+        <div class="detail-row"><dt>課題名</dt><dd id="view-title" class="view-title"></dd></div>
+        <div class="detail-row"><dt>課題詳細</dt><dd id="view-detail" class="pre-wrap"></dd></div>
+        <div class="detail-row">
+          <dt><label for="view-status">状態</label></dt>
+          <dd>
+            <select id="view-status" class="status-select"></select>
+            <p class="error-message" id="status-error" role="alert" hidden></p>
+          </dd>
+        </div>
+        <div class="detail-row"><dt>作成日時</dt><dd id="view-created"></dd></div>
+        <div class="detail-row"><dt>更新日時</dt><dd id="view-updated"></dd></div>
+        <div class="detail-row"><dt>完了日時</dt><dd id="view-completed"></dd></div>
+        <div class="detail-row"><dt>経過</dt><dd id="view-elapsed"></dd></div>
+      </dl>
+      <div class="form-buttons">
+        <button type="button" class="btn btn-primary" id="edit-button">編集</button>
+        <button type="button" class="btn btn-danger" id="delete-button">削除</button>
+      </div>
+    </section>
+
+    <!-- 課題の編集フォーム（「編集」で表示を切り替える） -->
+    <form class="card task-form" id="task-edit" novalidate hidden>
+      <div class="form-field">
+        <label class="field-label" for="edit-project">project<span class="required-mark">必須</span></label>
+        <select id="edit-project"></select>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="edit-category">カテゴリー<span class="required-mark">必須</span></label>
+        <select id="edit-category"></select>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="edit-action">action<span class="required-mark">必須</span></label>
+        <select id="edit-action"></select>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="edit-title">課題名<span class="required-mark">必須</span></label>
+        <input type="text" id="edit-title" maxlength="200" autocomplete="off">
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="edit-detail">課題詳細</label>
+        <textarea id="edit-detail" rows="8"></textarea>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="edit-status">状態</label>
+        <select id="edit-status" class="status-select"></select>
+      </div>
+      <p class="error-message" id="edit-error" role="alert" hidden></p>
+      <div class="form-buttons">
+        <button type="submit" class="btn btn-primary" id="edit-save">保存</button>
+        <button type="button" class="btn" id="edit-cancel">キャンセル</button>
+      </div>
+    </form>
+
+    <!-- 結果の入力欄（編集ボタンを押さなくても、常に入力でき、自動で保存する） -->
+    <section class="card result-section" id="result-section" hidden>
+      <h2 class="section-title"><label for="result-input">結果</label></h2>
+      <textarea id="result-input" rows="8" placeholder="課題に取り組んだ結果を入力してください（自動で保存します）"></textarea>
+      <p class="error-message" id="result-error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/master.js"></script>
+  <script src="js/header.js"></script>
+  <script src="js/detail.js"></script>
+</body>
+</html>

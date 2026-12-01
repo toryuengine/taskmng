@@ -1,0 +1,9 @@
+# DB接続情報（パスワードを含むため、Git管理の対象外）
+.env
+
+# 確認用のDBなどに向ける設定ファイル（例：test.env、.env.test。TASK_APP_ENV_FILE で指定するもの）
+*.env
+.env.*
+
+# 見本の .env.example だけは、Git管理の対象にする
+!.env.example
