@@ -21,3 +21,6 @@ web.config
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 元のREADMEなどを置いていた作業用フォルダー（Git管理外）
+新しいフォルダー/
