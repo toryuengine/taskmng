@@ -191,33 +191,108 @@ const appHooks = {
   taskDialogParts.body.appendChild(taskEmptyState);
   taskDialogParts.body.appendChild(taskForm);
 
-  // 登録ダイアログで使う、有効なカテゴリーの一覧
+  // 登録ダイアログで使う、有効なカテゴリーとactionの一覧
   let taskCategories = [];
+  let taskActions = [];
   // 登録の処理中か
   let taskSubmitting = false;
 
-  // 選んだprojectの、有効なカテゴリーをプルダウンに入れる（先頭を選んだ状態にする）
-  function fillTaskCategories() {
-    clearChildren(taskCategorySelect);
-    const projectId = Number(taskProjectSelect.value);
-    let count = 0;
-    for (let i = 0; i < taskCategories.length; i++) {
-      if (Number(taskCategories[i].project_id) === projectId) {
-        taskCategorySelect.appendChild(createOption(taskCategories[i].id, taskCategories[i].name, count === 0));
-        count++;
+  // 前回登録した課題の分類（project・カテゴリー・action）を保存する場所（ブラウザを閉じても残る localStorage）
+  const LAST_MASTERS_STORAGE_KEY = 'taskApp.lastTaskMasters';
+  // 未選択のときの選択肢の表示
+  const UNSELECTED_LABEL = '（選択してください）';
+
+  // 保存の値を、IDの文字列にそろえる（IDの形でないものは '' にする）
+  function toIdString(value) {
+    const text = (typeof value === 'number' || typeof value === 'string') ? String(value) : '';
+    return /^[1-9][0-9]*$/.test(text) ? text : '';
+  }
+
+  // 前回登録した課題の分類を読み込む（保存が無い・保存の機能を使えないときは null）
+  function loadLastMasters() {
+    try {
+      const saved = localStorage.getItem(LAST_MASTERS_STORAGE_KEY);
+      if (saved === null) {
+        return null;
       }
-    }
-    // カテゴリーが無いprojectのとき
-    if (count === 0) {
-      taskCategorySelect.appendChild(createOption('', '（このprojectにはカテゴリーがありません）', true));
+      const value = JSON.parse(saved);
+      if (value === null || typeof value !== 'object') {
+        return null;
+      }
+      return {
+        projectId: toIdString(value.projectId),
+        categoryId: toIdString(value.categoryId),
+        actionId: toIdString(value.actionId),
+      };
+    } catch (error) {
+      // 保存の機能を使えない設定や、壊れた内容のときは、保存が無いものとして動く
+      return null;
     }
   }
 
-  // プルダウンに分類を入れる
-  function fillMasterSelect(select, items) {
+  // 登録した課題の分類を保存する（次に登録ダイアログを開いたときに、同じものを選ぶため）
+  function saveLastMasters(projectId, categoryId, actionId) {
+    try {
+      localStorage.setItem(LAST_MASTERS_STORAGE_KEY, JSON.stringify({
+        projectId: String(projectId),
+        categoryId: String(categoryId),
+        actionId: String(actionId),
+      }));
+    } catch (error) {
+      // 保存の機能を使えない設定のときは、保存せずに動く
+    }
+  }
+
+  // プルダウンに分類を入れる。preferredId（IDの文字列）の分類があれば、それを選ぶ。
+  // 無いときは、useUnselected が true なら先頭に「（選択してください）」を置いて選び、false なら先頭の分類を選ぶ
+  function fillMasterSelect(select, items, preferredId, useUnselected) {
     clearChildren(select);
+
+    // 選びたい分類が、選択肢の中にあるか
+    let found = false;
     for (let i = 0; i < items.length; i++) {
-      select.appendChild(createOption(items[i].id, items[i].name, i === 0));
+      if (preferredId !== '' && String(items[i].id) === preferredId) {
+        found = true;
+      }
+    }
+
+    if (!found && useUnselected) {
+      select.appendChild(createOption('', UNSELECTED_LABEL, true));
+    }
+    for (let i = 0; i < items.length; i++) {
+      const selected = found ? String(items[i].id) === preferredId : (!useUnselected && i === 0);
+      select.appendChild(createOption(items[i].id, items[i].name, selected));
+    }
+  }
+
+  // 選んだprojectの、有効なカテゴリーをプルダウンに入れる（preferredId があれば選び、無ければ未選択にする）
+  function fillTaskCategories(preferredId) {
+    const projectId = taskProjectSelect.value;
+    const candidates = [];
+    for (let i = 0; i < taskCategories.length; i++) {
+      if (String(taskCategories[i].project_id) === projectId) {
+        candidates.push(taskCategories[i]);
+      }
+    }
+
+    // カテゴリーが無いprojectのとき（登録時のエラー表示のため、無いことを記録しておく）
+    taskCategorySelect.dataset.empty = candidates.length === 0 ? '1' : '0';
+    if (candidates.length === 0) {
+      clearChildren(taskCategorySelect);
+      taskCategorySelect.appendChild(createOption('', '（このprojectにはカテゴリーがありません）', true));
+      return;
+    }
+    fillMasterSelect(taskCategorySelect, candidates, preferredId, true);
+  }
+
+  // 最初に選んでほしい入力欄へ移動する（分類がそろっていれば課題名へ）
+  function focusFirstTaskInput() {
+    if (!taskCategorySelect.value) {
+      taskCategorySelect.focus();
+    } else if (!taskActionSelect.value) {
+      taskActionSelect.focus();
+    } else {
+      taskTitleInput.focus();
     }
   }
 
@@ -244,7 +319,7 @@ const appHooks = {
         apiGet('api/masters.php', { type: 'action', active_only: 1 }),
       ]);
       const projects = results[0];
-      const actions = results[2];
+      taskActions = results[2];
 
       // 有効なprojectに属するカテゴリーだけを使う
       const projectIds = {};
@@ -259,17 +334,22 @@ const appHooks = {
       }
 
       // 3つのどれかが0件のときは、分類の登録を案内する
-      if (projects.length === 0 || taskCategories.length === 0 || actions.length === 0) {
+      if (projects.length === 0 || taskCategories.length === 0 || taskActions.length === 0) {
         showTaskDialogPart('empty');
         openMasterFromTaskButton.focus();
         return;
       }
 
-      fillMasterSelect(taskProjectSelect, projects);
-      fillMasterSelect(taskActionSelect, actions);
-      fillTaskCategories();
+      // 前回登録した課題と同じ分類を選ぶ（無効になった・無くなった分類は選ばない）。
+      // projectは、前回のものを選べないときは先頭を選ぶ。カテゴリー・actionは、選べないときは未選択にする
+      const last = loadLastMasters();
+      fillMasterSelect(taskProjectSelect, projects, last === null ? '' : last.projectId, false);
+      fillMasterSelect(taskActionSelect, taskActions, last === null ? '' : last.actionId, true);
+      // カテゴリーは、前回のprojectを選べたときだけ、前回のものを選ぶ
+      const projectRestored = last !== null && last.projectId !== '' && taskProjectSelect.value === last.projectId;
+      fillTaskCategories(projectRestored ? last.categoryId : '');
       showTaskDialogPart('form');
-      taskTitleInput.focus();
+      focusFirstTaskInput();
     } catch (error) {
       // 分類を取れなかったときは、フォームにエラーを出す
       showTaskDialogPart('form');
@@ -277,8 +357,11 @@ const appHooks = {
     }
   }
 
-  // projectを変えたら、カテゴリーの選択肢を入れ替える
-  taskProjectSelect.addEventListener('change', fillTaskCategories);
+  // projectを変えたら、カテゴリーの選択肢をそのprojectのものに入れ替え、カテゴリーとactionを未選択に戻す
+  taskProjectSelect.addEventListener('change', function () {
+    fillTaskCategories('');
+    fillMasterSelect(taskActionSelect, taskActions, '', true);
+  });
 
   // キャンセルで閉じる
   taskCancelButton.addEventListener('click', function () {
@@ -305,11 +388,17 @@ const appHooks = {
       return;
     }
     if (!taskCategorySelect.value) {
-      setMessage(taskErrorBox, 'このprojectにはカテゴリーがありません。「分類追加」でカテゴリーを登録してください');
+      if (taskCategorySelect.dataset.empty === '1') {
+        setMessage(taskErrorBox, 'このprojectにはカテゴリーがありません。「分類追加」でカテゴリーを登録してください');
+      } else {
+        setMessage(taskErrorBox, 'カテゴリーを選択してください');
+      }
+      taskCategorySelect.focus();
       return;
     }
     if (!taskActionSelect.value) {
       setMessage(taskErrorBox, 'actionを選択してください');
+      taskActionSelect.focus();
       return;
     }
     const title = trimText(taskTitleInput.value);
@@ -334,6 +423,8 @@ const appHooks = {
         title: title,
         detail: taskDetailInput.value,
       });
+      // 次に登録するときに同じ分類を選べるよう、登録した分類を保存する
+      saveLastMasters(taskProjectSelect.value, taskCategorySelect.value, taskActionSelect.value);
       taskDialog.close();
 
       // 一覧画面では一覧を更新し、それ以外のページでは一覧画面へ移動する
